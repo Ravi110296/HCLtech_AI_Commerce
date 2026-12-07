@@ -1,0 +1,36 @@
+# SecureShield AI modules + shared Python app dependencies
+# Interpreter: CPython 3.14.2 (64-bit)
+# Install in a clean virtual environment. Keep this file identical across the team.
+
+# UI / application configuration
+streamlit==1.68.0
+python-dotenv==1.2.4
+pydantic==2.14.2
+
+# Data analysis and hybrid recommender (content-based + collaborative filtering)
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+
+# LLM orchestration and provider adapter
+langchain==1.5.2
+langgraph==1.2.25
+langchain-text-splitters==1.2.0
+langchain-google-genai==4.5.4
+
+# Local sentence embeddings for RAG
+sentence-transformers==6.3.0
+transformers==5.26.0
+torch==2.15.0
+
+# PostgreSQL / pgvector integration
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+SQLAlchemy==2.0.48
+
+# Approved PDF policy-document ingestion
+pypdf==6.6.2
+
+# Testing
+pytest==9.2.0

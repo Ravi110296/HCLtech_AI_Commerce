@@ -3,6 +3,10 @@ from __future__ import annotations
 import streamlit as st
 from pydantic import ValidationError
 
+from components.sidebar import render_sidebar
+from utils.backend import get_auth_service, get_settings
+from utils.session import initialize_session, is_authenticated, set_authenticated_session
+
 from backend.schemas.auth import LoginRequest
 from backend.services.firebase_auth_client import (
     AuthConfigurationError,
@@ -10,9 +14,6 @@ from backend.services.firebase_auth_client import (
     AuthProviderUnavailableError,
     AuthServiceError,
 )
-from components.sidebar import render_sidebar
-from utils.backend import get_auth_service, get_settings
-from utils.session import initialize_session, is_authenticated, set_authenticated_session
 
 initialize_session()
 render_sidebar()
@@ -23,8 +24,9 @@ st.write("Sign in securely to access your SecureShield account.")
 settings = get_settings()
 if settings.auth_mode == "firebase" and not settings.is_firebase_configured:
     st.warning(
-        "Firebase Web API Key is not configured yet. Create `.env` from `.env.example` "
-        "and add `FIREBASE_WEB_API_KEY` (or set `AUTH_MODE=local_demo` for offline testing)."
+        "Firebase API key is not configured yet. Add `FIREBASE_API_KEY` (or "
+        "`FIREBASE_WEB_API_KEY`) to `.env` in the repo root or `frontend/.env` "
+        "(or set `AUTH_MODE=local_demo` for offline testing)."
     )
 
 if is_authenticated():
@@ -73,6 +75,24 @@ if submitted:
         st.switch_page("pages/Dashboard.py")
 
 st.divider()
+with st.expander("Forgot password?"):
+    with st.form("password_reset_form"):
+        reset_email = st.text_input("Registered email address")
+        reset_submitted = st.form_submit_button("Send Password Reset Email")
+
+    if reset_submitted:
+        try:
+            msg = get_auth_service().request_password_reset(reset_email)
+        except (
+            AuthConfigurationError,
+            AuthenticationError,
+            AuthProviderUnavailableError,
+            AuthServiceError,
+        ) as exc:
+            st.error(str(exc))
+        else:
+            st.success(msg)
+
 st.page_link("pages/Register.py", label="New customer? Create an account", icon="📝")
 st.caption(
     "Authentication is handled by the backend AuthService via Firebase Auth REST API. "

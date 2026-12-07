@@ -5,6 +5,10 @@ from datetime import date
 import streamlit as st
 from pydantic import ValidationError
 
+from components.sidebar import render_sidebar
+from utils.backend import get_auth_service, get_settings
+from utils.session import initialize_session, set_authenticated_session
+
 from backend.schemas.auth import RegisterRequest
 from backend.services.firebase_auth_client import (
     AuthConfigurationError,
@@ -12,9 +16,6 @@ from backend.services.firebase_auth_client import (
     AuthServiceError,
     DuplicateAccountError,
 )
-from components.sidebar import render_sidebar
-from utils.backend import get_auth_service, get_settings
-from utils.session import initialize_session, set_authenticated_session
 
 initialize_session()
 render_sidebar()
@@ -25,8 +26,8 @@ st.write("Create your SecureShield customer account (Customer role only).")
 settings = get_settings()
 if settings.auth_mode == "firebase" and not settings.is_firebase_configured:
     st.warning(
-        "Firebase Web API Key is not configured yet. Create a `.env` file in the "
-        "repository root from `.env.example` and set `FIREBASE_WEB_API_KEY` "
+        "Firebase API key is not configured yet. Add `FIREBASE_API_KEY` (or "
+        "`FIREBASE_WEB_API_KEY`) to `.env` in the repo root or `frontend/.env` "
         "(or set `AUTH_MODE=local_demo` for offline testing)."
     )
 
@@ -159,11 +160,7 @@ if pending:
                 otp_result.refresh_token = pending.get("refresh_token")
                 set_authenticated_session(otp_result)
                 st.success(otp_result.message)
-                st.page_link(
-                    "pages/Dashboard.py",
-                    label="Go to Dashboard",
-                    icon="📊",
-                )
+                st.switch_page("pages/Dashboard.py")
             else:
                 st.error(otp_result.message)
     else:

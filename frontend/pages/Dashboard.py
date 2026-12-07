@@ -4,35 +4,15 @@ import streamlit as st
 
 from components.cards import render_metric_card
 from components.sidebar import render_sidebar
-from utils.backend import get_auth_service
-from utils.session import initialize_session, is_authenticated, logout
+from utils.backend import require_verified_customer
+from utils.session import initialize_session, logout
 
 initialize_session()
 render_sidebar()
 
 st.title("📊 Customer Dashboard")
 
-if not is_authenticated():
-    st.warning("Please log in to view your dashboard.")
-
-    st.page_link(
-        "pages/Login.py",
-        label="Go to Login",
-        icon="🔐",
-    )
-
-    st.stop()
-
-# Verify active token through backend AuthService (never rely only on UI state).
-auth_service = get_auth_service()
-verified_profile = auth_service.verify_session(st.session_state.get("id_token"))
-if not verified_profile:
-    logout()
-    st.warning("Your session has expired or could not be verified. Please log in again.")
-    st.page_link("pages/Login.py", label="Go to Login", icon="🔐")
-    st.stop()
-
-st.session_state["customer_profile"] = verified_profile.model_dump(mode="json")
+verified_profile = require_verified_customer()
 
 st.subheader(f"Welcome, {verified_profile.full_name}!")
 

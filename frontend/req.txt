@@ -1,0 +1,22 @@
+
+# Frontend
+streamlit==1.68.0
+pandas==3.1.2
+pillow==13.0.0
+
+# Python backend and shared data contracts
+pydantic==2.14.2
+python-dotenv==1.2.4
+requests==2.34.2
+
+# PostgreSQL integration
+SQLAlchemy==2.0.48
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+
+# Security
+cryptography==51.0.1
+argon2-cffi
+
+# Testing
+pytest==9.2.0

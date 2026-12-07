@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Protocol, TypeVar
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -62,16 +63,23 @@ class GeminiLLMClient:
     def invoke_text(self, system_prompt: str, user_prompt: str) -> str:
         """Invoke the LLM with masked prompts and return plain text."""
         safe_user = mask_pii(user_prompt)
-        try:
-            response = self._model.invoke(
-                [
-                    SystemMessage(content=system_prompt),
-                    HumanMessage(content=safe_user),
-                ]
-            )
-        except Exception as exc:
-            logger.warning("Gemini text invocation failed: %s", type(exc).__name__)
-            raise LLMUnavailableError(f"LLM invocation failed: {exc}") from exc
+        messages = [
+            SystemMessage(content=system_prompt),
+            HumanMessage(content=safe_user),
+        ]
+        response = None
+        for attempt in range(2):
+            try:
+                response = self._model.invoke(messages)
+                break
+            except Exception as exc:
+                err_txt = str(exc)
+                if attempt == 0 and ("503" in err_txt or "UNAVAILABLE" in err_txt):
+                    logger.warning("Transient Gemini 503 error; retrying once...")
+                    time.sleep(1.0)
+                    continue
+                logger.warning("Gemini text invocation failed: %s", type(exc).__name__)
+                raise LLMUnavailableError(f"LLM invocation failed: {exc}") from exc
 
         content = getattr(response, "content", response)
         if isinstance(content, list):

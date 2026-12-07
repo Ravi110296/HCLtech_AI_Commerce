@@ -14,7 +14,7 @@ class AISettings(BaseModel):
 
     # LLM settings
     google_api_key: str | None = Field(default=None)
-    llm_model: str = Field(default="gemini-2.5-flash")
+    llm_model: str = Field(default="gemini-3.5-flash-lite")
     llm_temperature: float = Field(default=0.0, ge=0.0, le=1.0)
     llm_timeout_seconds: float = Field(default=15.0, gt=0.0)
     llm_max_retries: int = Field(default=1, ge=0, le=3)
@@ -43,8 +43,8 @@ class AISettings(BaseModel):
     rag_chunk_size_tokens: int = Field(default=200, ge=50, le=512)
     rag_chunk_overlap_tokens: int = Field(default=35, ge=0, le=200)
     rag_top_k: int = Field(default=5, ge=1, le=20)
-    rag_high_confidence_threshold: float = Field(default=0.80, ge=0.0, le=1.0)
-    rag_medium_confidence_threshold: float = Field(default=0.65, ge=0.0, le=1.0)
+    rag_high_confidence_threshold: float = Field(default=0.55, ge=0.0, le=1.0)
+    rag_medium_confidence_threshold: float = Field(default=0.48, ge=0.0, le=1.0)
 
     # Shared PostgreSQL connection string (optional until Person 2 wiring)
     database_url: str | None = Field(default=None)
@@ -73,7 +73,7 @@ class AISettings(BaseModel):
         api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
         return cls(
             google_api_key=api_key,
-            llm_model=os.getenv("SECURESHIELD_LLM_MODEL", "gemini-2.5-flash"),
+            llm_model=os.getenv("SECURESHIELD_LLM_MODEL", "gemini-3.5-flash-lite"),
             llm_temperature=float(os.getenv("SECURESHIELD_LLM_TEMPERATURE", "0.0")),
             llm_timeout_seconds=float(os.getenv("SECURESHIELD_LLM_TIMEOUT", "15.0")),
             llm_max_retries=int(os.getenv("SECURESHIELD_LLM_MAX_RETRIES", "1")),
@@ -101,10 +101,10 @@ class AISettings(BaseModel):
             ),
             rag_top_k=int(os.getenv("SECURESHIELD_RAG_TOP_K", "5")),
             rag_high_confidence_threshold=float(
-                os.getenv("SECURESHIELD_RAG_HIGH_THRESHOLD", "0.80")
+                os.getenv("SECURESHIELD_RAG_HIGH_THRESHOLD", "0.55")
             ),
             rag_medium_confidence_threshold=float(
-                os.getenv("SECURESHIELD_RAG_MEDIUM_THRESHOLD", "0.65")
+                os.getenv("SECURESHIELD_RAG_MEDIUM_THRESHOLD", "0.48")
             ),
             database_url=os.getenv("DATABASE_URL"),
         )

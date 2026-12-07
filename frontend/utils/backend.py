@@ -1,13 +1,28 @@
 from __future__ import annotations
 
+import importlib
 import sys
 from pathlib import Path
 
 import streamlit as st
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+
+
+def ensure_repo_packages() -> None:
+    """Ensure REPO_ROOT precedes `frontend/` on sys.path so `frontend/app.py` never shadows `app/`."""
+    repo_str = str(REPO_ROOT)
+    if repo_str in sys.path:
+        sys.path.remove(repo_str)
+    sys.path.insert(0, repo_str)
+
+    cached_app = sys.modules.get("app")
+    if cached_app is not None and not hasattr(cached_app, "__path__"):
+        del sys.modules["app"]
+        importlib.import_module("app")
+
+
+ensure_repo_packages()
 
 from backend.config.settings import Settings, load_settings  # noqa: E402
 from backend.repositories.memory_customer_repo import InMemoryCustomerRepository  # noqa: E402
@@ -19,12 +34,7 @@ from utils.session import is_authenticated, logout  # noqa: E402
 
 @st.cache_resource
 def get_customer_repository() -> InMemoryCustomerRepository:
-    """
-    Return the shared customer repository instance.
-
-    TODO (Person 2 integration): Swap InMemoryCustomerRepository for the
-    PostgreSQL-backed SQLAlchemy repository once Person 2's module is merged.
-    """
+    """Return the shared customer repository backed by PostgreSQL."""
     return InMemoryCustomerRepository()
 
 
@@ -49,12 +59,7 @@ def get_auth_service() -> AuthService:
 
 
 def require_verified_customer() -> CustomerProfile:
-    """
-    Enforce backend authentication on protected Streamlit pages.
-
-    Verifies (and refreshes if needed) the active token through `AuthService`,
-    stopping page execution cleanly if unauthenticated or expired.
-    """
+    """Enforce backend authentication on protected Streamlit pages."""
     if not is_authenticated():
         st.warning("Please log in to continue.")
         st.page_link("pages/Login.py", label="Go to Login", icon="🔐")

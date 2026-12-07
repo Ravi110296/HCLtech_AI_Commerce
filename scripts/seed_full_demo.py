@@ -371,6 +371,34 @@ def seed_knowledge_base() -> None:
             ),
         ),
         (
+            kb_dir / "care_basic_2025_1.md",
+            RAGDocMeta(
+                document_id="kb-cb-2025-1",
+                title="Care Basic Policy Wording",
+                doc_type="Policy wording",
+                product_line="health",
+                plan_id="Care Basic",
+                plan_name="Care Basic",
+                version="2025.1",
+                effective_date=date(2025, 1, 1),
+                audience="CUSTOMER",
+            ),
+        ),
+        (
+            kb_dir / "premier_health_2026_1.md",
+            RAGDocMeta(
+                document_id="kb-ph-2026-1",
+                title="Premier Health Policy Wording",
+                doc_type="Policy wording",
+                product_line="health",
+                plan_id="Premier Health",
+                plan_name="Premier Health",
+                version="2026.1",
+                effective_date=date(2026, 1, 1),
+                audience="CUSTOMER",
+            ),
+        ),
+        (
             kb_dir / "how_premiums_are_calculated.md",
             RAGDocMeta(
                 document_id="kb-premium-guide-2026-1",
